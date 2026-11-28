@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment flow · Sequence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--color-muted);
+      max-width: 76ch;
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Payments platform</p>
+    <h1>Payment request to notification</h1>
+    <p class="subtitle">The happy path through Kafka: the request event enters the backbone, the processor charges the gateway and writes an outbox row, and the relay publishes the outcome for the notification service.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="payment-flow-title payment-flow-desc">
+        <title id="payment-flow-title">Payment request to notification</title>
+        <desc id="payment-flow-desc">Sequence diagram showing a client posting a payment, payment-api publishing a request event to Kafka, payment-processor charging the gateway and recording an outbox row, the relay publishing the outcome, and notification-service delivering the notification.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#bf4520"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+          </marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+          </marker>
+          <marker id="arrow-open-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polyline points="0 0, 8 3, 0 6" fill="none" stroke="#bf4520" stroke-width="1.2"/>
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <!-- ================= LIFELINES ================= -->
+        <line x1="150" y1="120" x2="150" y2="612" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="390" y1="120" x2="390" y2="612" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="640" y1="120" x2="640" y2="612" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="890" y1="120" x2="890" y2="612" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="1110" y1="120" x2="1110" y2="612" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- ================= ACTIVATION BARS ================= -->
+        <rect x="386" y="180" width="8" height="72" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <rect x="886" y="292" width="8" height="172" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <rect x="1106" y="508" width="8" height="88" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+
+        <!-- ================= MESSAGES ================= -->
+
+        <!-- M1: Client -> payment-api, sync HTTP -->
+        <line x1="150" y1="180" x2="386" y2="180" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- M2: payment-api -> Kafka, async publish (headline) -->
+        <line x1="394" y1="214" x2="640" y2="214" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-open-accent)"/>
+
+        <!-- M3: payment-api -> Client, 202 return -->
+        <line x1="386" y1="248" x2="154" y2="248" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- M4: Kafka -> payment-processor, async delivery -->
+        <line x1="640" y1="292" x2="886" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-open)"/>
+
+        <!-- M5: processor self, validate + inbox dedup -->
+        <path d="M 894,330 L 930,330 L 930,352 L 894,352" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- M6: processor self, gateway call -->
+        <path d="M 894,376 L 930,376 L 930,398 L 894,398" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- M7: processor self, outcome + outbox in one transaction -->
+        <path d="M 894,422 L 930,422 L 930,444 L 894,444" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- M8: processor -> Kafka, outbox relay publishes outcome -->
+        <line x1="886" y1="458" x2="640" y2="458" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-open)"/>
+
+        <!-- M9: Kafka -> notification-service, async delivery (headline) -->
+        <line x1="640" y1="508" x2="1106" y2="508" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-open-accent)"/>
+
+        <!-- M10: notification self, dedup + send -->
+        <path d="M 1114,548 L 1150,548 L 1150,570 L 1114,570" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- M11: notification -> Client, async notify -->
+        <line x1="1106" y1="592" x2="154" y2="592" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+
+        <!-- ================= MESSAGE LABELS ================= -->
+
+        <rect x="234" y="160" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="268" y="169" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.08em">POST /PAYMENTS</text>
+
+        <rect x="483" y="194" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="517" y="203" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.08em">REQUEST EVENT</text>
+
+        <rect x="240" y="256" width="60" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="270" y="265" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.08em">202 ACCEPTED</text>
+
+        <rect x="737" y="272" width="52" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="763" y="281" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.08em">DELIVERED</text>
+
+        <rect x="936" y="334" width="60" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="966" y="343" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">INBOX CHECK</text>
+
+        <rect x="936" y="380" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="968" y="389" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">GATEWAY CALL</text>
+
+        <rect x="936" y="426" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="972" y="435" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">RECORD + OUTBOX</text>
+
+        <rect x="729" y="438" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="763" y="447" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">OUTCOME EVENT</text>
+
+        <rect x="734" y="488" width="52" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="760" y="497" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.08em">DELIVERED</text>
+
+        <rect x="1156" y="552" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1188" y="561" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">DEDUP · SEND</text>
+
+        <rect x="464" y="572" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="500" y="581" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.06em">NOTIFY ACCOUNT</text>
+
+        <!-- Failure edge footnote, below the lifelines -->
+        <text x="640" y="622" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.02em">TOPICS · payments.requested → payments.completed / payments.failed / payments.corrected · DLT on permanent failure</text>
+
+        <!-- ================= ACTORS ================= -->
+
+        <!-- Client (external) -->
+        <rect x="60" y="64" width="180" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="60" y="64" width="180" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="68" y="72" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="82" y="81" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="150" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Client</text>
+        <text x="150" y="111" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">REST caller</text>
+
+        <!-- payment-api (backend) -->
+        <rect x="290" y="64" width="200" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="290" y="64" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="298" y="72" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="314" y="81" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="390" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">payment-api</text>
+        <text x="390" y="111" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">HTTP edge</text>
+
+        <!-- Apache Kafka (focal actor) -->
+        <rect x="540" y="64" width="200" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="540" y="64" width="200" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <rect x="548" y="72" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="568" y="81" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BUS</text>
+        <text x="640" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Apache Kafka</text>
+        <text x="640" y="111" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">requested · outcomes</text>
+
+        <!-- payment-processor (backend) -->
+        <rect x="790" y="64" width="200" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="790" y="64" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="798" y="72" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="814" y="81" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="890" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">payment-processor</text>
+        <text x="890" y="111" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">consume · charge · outbox</text>
+
+        <!-- notification-service (backend) -->
+        <rect x="1010" y="64" width="200" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="1010" y="64" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="1018" y="72" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="1034" y="81" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="1110" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">notification-service</text>
+        <text x="1110" y="111" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">dedup · send</text>
+
+        <!-- ================= LEGEND ================= -->
+        <line x1="60" y1="656" x2="1220" y2="656" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="60" y="676" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="60" y="688" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="80" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Focal actor</text>
+
+        <rect x="200" y="684" width="4" height="18" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="212" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Activation</text>
+
+        <line x1="330" y1="693" x2="358" y2="693" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="366" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">HTTP call</text>
+
+        <line x1="470" y1="693" x2="498" y2="693" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-open-accent)"/>
+        <text x="506" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Async event</text>
+
+        <line x1="620" y1="693" x2="648" y2="693" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="656" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Return / async</text>
+
+        <path d="M 800,690 L 816,690 L 816,700 L 800,700" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="824" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Self-message</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
